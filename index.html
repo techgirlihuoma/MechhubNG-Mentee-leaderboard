@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mentee Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b14; --panel:#0c1322; --panel2:#101a2e;
+  --line:rgba(148,163,184,.14); --text:#e6edf7; --muted:#7b8aa5;
+  --cyan:#22d3ee; --lime:#a3e635; --amber:#f59e0b; --steel:#93a4c3;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans);color:var(--text);background:var(--bg);
+  background-image:
+    radial-gradient(900px 500px at 50% -10%,rgba(34,211,238,.13),transparent 60%),
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:auto,44px 44px,44px 44px;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 56px}
+
+/* header */
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#0f2a3a,#0a1626);border:1px solid rgba(34,211,238,.4);
+  box-shadow:0 0 24px rgba(34,211,238,.18) inset,0 0 18px rgba(34,211,238,.12)}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sub{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.live{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+  padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:rgba(12,19,34,.7)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse 2s infinite}
+.live.err .dot{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.live.demo .dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+@keyframes pulse{50%{opacity:.35}}
+
+/* podium */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:0 auto 34px;min-height:430px}
+.slot{flex:1;max-width:280px;display:flex;flex-direction:column;align-items:center}
+.slot.r1{order:2}.slot.r2{order:1}.slot.r3{order:3}
+.who{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:12px;width:100%}
+.avatar{position:relative;border-radius:50%;background:radial-gradient(circle at 50% 35%,#16233c,#0a1120);
+  border:2px solid var(--ring,var(--steel));overflow:hidden;
+  box-shadow:0 0 0 5px rgba(255,255,255,.03),0 0 26px var(--glow,rgba(147,164,195,.25));
+  animation:float 4.5s ease-in-out infinite}
+.avatar svg,.avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.r1 .avatar{width:122px;height:122px}.r2 .avatar{width:96px;height:96px}.r3 .avatar{width:88px;height:88px}
+.r2 .avatar{animation-delay:-1.5s}.r3 .avatar{animation-delay:-3s}
+@keyframes float{50%{transform:translateY(-6px)}}
+.crown{height:30px;margin-bottom:4px;filter:drop-shadow(0 0 8px rgba(163,230,53,.6))}
+.name{margin-top:11px;font-weight:600;font-size:16px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+.pts{font-family:var(--mono);font-weight:800;font-size:26px;margin-top:2px;display:flex;align-items:baseline;gap:6px}
+.pts small{font-size:10px;font-weight:500;letter-spacing:.16em;color:var(--muted)}
+.r1 .pts{color:var(--lime);text-shadow:0 0 18px rgba(163,230,53,.35)}
+.r2 .pts{color:var(--cyan)}.r3 .pts{color:var(--amber)}
+
+.block{width:100%;position:relative;border-radius:14px 14px 4px 4px;overflow:hidden;
+  border:1px solid var(--bc,var(--line));border-bottom:none;
+  background:
+    linear-gradient(180deg,var(--bg1,rgba(147,164,195,.16)),rgba(12,19,34,.55) 70%),
+    repeating-linear-gradient(0deg,transparent 0 17px,rgba(255,255,255,.035) 17px 18px);
+  display:flex;align-items:flex-start;justify-content:center;padding-top:16px;
+  transform-origin:bottom;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.block::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--bc,var(--steel));box-shadow:0 0 16px var(--bc,var(--steel))}
+.block::after{content:"";position:absolute;inset:8px;border-radius:8px;pointer-events:none;
+  background:
+   linear-gradient(var(--bc),var(--bc)) top left/10px 1.5px no-repeat,
+   linear-gradient(var(--bc),var(--bc)) top left/1.5px 10px no-repeat,
+   linear-gradient(var(--bc),var(--bc)) top right/10px 1.5px no-repeat,
+   linear-gradient(var(--bc),var(--bc)) top right/1.5px 10px no-repeat;opacity:.55}
+.r1 .block{height:210px;--bc:var(--lime);--bg1:rgba(163,230,53,.2)}
+.r2 .block{height:160px;--bc:var(--cyan);--bg1:rgba(34,211,238,.17);animation-delay:.1s}
+.r3 .block{height:122px;--bc:var(--amber);--bg1:rgba(245,158,11,.16);animation-delay:.2s}
+.r1 .avatar{--ring:var(--lime);--glow:rgba(163,230,53,.35)}
+.r2 .avatar{--ring:var(--cyan);--glow:rgba(34,211,238,.3)}
+.r3 .avatar{--ring:var(--amber);--glow:rgba(245,158,11,.28)}
+.rk{font-family:var(--mono);font-weight:800;font-size:56px;line-height:1;color:var(--bc);opacity:.92;text-shadow:0 0 22px var(--bc)}
+@keyframes rise{from{transform:scaleY(.05);opacity:0}to{transform:scaleY(1);opacity:1}}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:9px}
+.list-title{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+.row{display:grid;grid-template-columns:44px 46px 1fr auto;align-items:center;gap:14px;
+  padding:11px 16px;border-radius:12px;background:rgba(12,19,34,.78);border:1px solid var(--line);
+  animation:fade .5s ease both}
+.row:hover{border-color:rgba(34,211,238,.35)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.row .rank{font-family:var(--mono);font-weight:700;color:var(--muted);font-size:15px}
+.row .av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:1.5px solid var(--line);background:#0a1120}
+.row .av svg,.row .av img{width:100%;height:100%;display:block;object-fit:cover}
+.row .nm{font-weight:600;font-size:15px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:6px;border-radius:99px;background:rgba(148,163,184,.12);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--lime));
+  box-shadow:0 0 10px rgba(34,211,238,.45);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.row .sc{font-family:var(--mono);font-weight:700;font-size:19px;min-width:64px;text-align:right}
+.row .sc small{font-size:9.5px;color:var(--muted);letter-spacing:.14em;font-weight:500;margin-left:4px}
+
+.empty{text-align:center;color:var(--muted);font-family:var(--mono);font-size:13px;padding:60px 0}
+footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#4c5b78;text-transform:uppercase}
+
+@media (max-width:640px){
+  .podium{gap:8px;min-height:360px}
+  .r1 .avatar{width:86px;height:86px}.r2 .avatar{width:70px;height:70px}.r3 .avatar{width:64px;height:64px}
+  .r1 .block{height:160px}.r2 .block{height:120px}.r3 .block{height:92px}
+  .rk{font-size:38px}.pts{font-size:19px}.name{font-size:13px}.crown{height:22px}
+  .row{grid-template-columns:30px 40px 1fr auto;gap:10px;padding:10px 12px}
+  .row .av{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="7" width="12" height="11" rx="3"/><path d="M12 7V4"/><circle cx="12" cy="3.4" r="1"/>
+          <circle cx="9.5" cy="12" r="1" fill="#22d3ee"/><circle cx="14.5" cy="12" r="1" fill="#22d3ee"/><path d="M10 15.2h4"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="title">Mentee Leaderboard</h1>
+        <div class="sub" id="subtitle">Engineering Track · Live Standings</div>
+      </div>
+    </div>
+    <div class="live" id="live"><span class="dot"></span><span id="liveText">CONNECTING…</span></div>
+  </header>
+
+  <main id="app"><div class="empty">Loading standings…</div></main>
+  <footer>Auto-refreshing · Powered by Google Sheets</footer>
+</div>
+
+<script>
+/* ==================================================================
+   CONFIG — edit this section only
+   ================================================================== */
+const CONFIG = {
+  // Paste your published CSV link here (File → Share → Publish to web → Leaderboard tab → CSV)
+  CSV_URL: https://docs.google.com/spreadsheets/d/e/2PACX-1vTL8_BC_aYT0rfPQxgPbpEuWPEnFujMDlppqWHTiWrUZquMbd9rAx91NL6Tdk7l3wGlSuT9ZbzVMOQq/pub?gid=209743344&single=true&output=csv,
+  REFRESH_SECONDS: 30,
+  TITLE: "Mentee Leaderboard",
+  SUBTITLE: "Engineering Track · Live Standings",
+
+  // One entry per mentee. The key MUST match the name in your sheet (case-insensitive).
+  // Customise the robot:  color (any hex), head 0-2, eyes 0-3, antenna 0-2
+  // Or use your own picture instead: image: "avatars/ada.png"
+  MENTEES: {
+    "Mentee 1": { color: "#22d3ee", head: 0, eyes: 0, antenna: 0 },
+    "Mentee 2": { color: "#a3e635", head: 1, eyes: 2, antenna: 1 },
+    "Mentee 3": { color: "#f59e0b", head: 2, eyes: 1, antenna: 2 },
+    "Mentee 4": { color: "#f472b6", head: 0, eyes: 3, antenna: 1 },
+    "Mentee 5": { color: "#a78bfa", head: 1, eyes: 0, antenna: 2 },
+    "Mentee 6": { color: "#fb7185", head: 2, eyes: 2, antenna: 0 },
+    "Mentee 7": { color: "#38bdf8", head: 0, eyes: 1, antenna: 1 }
+  }
+};
+
+/* ==================================================================
+   Avatar generator (original cute robots, drawn in SVG)
+   ================================================================== */
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function safeColor(c){return /^#[0-9a-fA-F]{6}$/.test(c)?c:"#22d3ee"}
+
+function robotSVG(name){
+  const cfg = lookup(name) || {};
+  const h = hashStr(name);
+  const color = safeColor(cfg.color || ["#22d3ee","#a3e635","#f59e0b","#f472b6","#a78bfa","#fb7185","#38bdf8"][h%7]);
+  const head = cfg.head ?? (h>>3)%3, eyes = cfg.eyes ?? (h>>5)%4, ant = cfg.antenna ?? (h>>7)%3;
+
+  let headShape;
+  if(head===0) headShape = `<rect x="20" y="30" width="60" height="52" rx="16" fill="${color}"/>`;
+  else if(head===1) headShape = `<ellipse cx="50" cy="57" rx="32" ry="27" fill="${color}"/>`;
+  else headShape = `<rect x="22" y="30" width="56" height="52" rx="22" fill="${color}"/>
+    <rect x="12" y="46" width="9" height="20" rx="4.5" fill="${color}" opacity=".75"/>
+    <rect x="79" y="46" width="9" height="20" rx="4.5" fill="${color}" opacity=".75"/>`;
+
+  let antenna;
+  if(ant===0) antenna = `<line x1="50" y1="30" x2="50" y2="17" stroke="${color}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="13" r="6" fill="#e6edf7"/><circle cx="50" cy="13" r="2.4" fill="${color}"/>`;
+  else if(ant===1) antenna = `<line x1="38" y1="32" x2="31" y2="17" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/><circle cx="30" cy="14" r="4.5" fill="#e6edf7"/>
+    <line x1="62" y1="32" x2="69" y2="17" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/><circle cx="70" cy="14" r="4.5" fill="#e6edf7"/>`;
+  else antenna = `<path d="M54 14 L46 25 H52 L48 34 L58 21 H52 Z" fill="#e6edf7" stroke="${color}" stroke-width="1.5" stroke-linejoin="round"/>`;
+
+  let eyeSet;
+  if(eyes===0) eyeSet = `<circle cx="41" cy="55" r="5.5" fill="#67e8f9"/><circle cx="59" cy="55" r="5.5" fill="#67e8f9"/>
+    <circle cx="42.6" cy="53.4" r="1.7" fill="#fff"/><circle cx="60.6" cy="53.4" r="1.7" fill="#fff"/>`;
+  else if(eyes===1) eyeSet = `<rect x="32" y="50" width="36" height="10" rx="5" fill="#67e8f9"/><rect x="36" y="52" width="10" height="2.4" rx="1.2" fill="#fff" opacity=".8"/>`;
+  else if(eyes===2) eyeSet = `<path d="M35 58 Q41 49 47 58" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/><path d="M53 58 Q59 49 65 58" fill="none" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>`;
+  else eyeSet = `<circle cx="40" cy="55" r="8" fill="#67e8f9"/><circle cx="60" cy="55" r="8" fill="#67e8f9"/>
+    <circle cx="42" cy="53" r="3" fill="#fff"/><circle cx="62" cy="53" r="3" fill="#fff"/>`;
+
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="30" y="84" width="40" height="22" rx="9" fill="${color}" opacity=".85"/>
+    <circle cx="50" cy="94" r="3" fill="#0b1220" opacity=".55"/>
+    ${antenna}${headShape}
+    <rect x="28" y="40" width="44" height="34" rx="11" fill="#0b1220"/>
+    ${eyeSet}
+    <path d="M44.5 66 Q50 70.5 55.5 66" fill="none" stroke="#67e8f9" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="33" cy="64" r="3" fill="#fb7185" opacity=".55"/><circle cx="67" cy="64" r="3" fill="#fb7185" opacity=".55"/>
+  </svg>`;
+}
+
+function lookup(name){
+  const k = Object.keys(CONFIG.MENTEES).find(x => x.trim().toLowerCase() === name.trim().toLowerCase());
+  return k ? CONFIG.MENTEES[k] : null;
+}
+function avatarHTML(name){
+  const cfg = lookup(name);
+  if(cfg && cfg.image){
+    const img = document.createElement("img");
+    img.src = cfg.image; img.alt = ""; img.loading = "lazy";
+    return img.outerHTML;
+  }
+  return robotSVG(name);
+}
+function esc(s){const d=document.createElement("div");d.textContent=s;return d.innerHTML}
+
+/* ==================================================================
+   Data loading
+   ================================================================== */
+const DEMO = [
+  ["1","Mentee 3","86"],["2","Mentee 1","74"],["3","Mentee 6","61"],["4","Mentee 2","52"],
+  ["5","Mentee 7","40"],["6","Mentee 4","33"],["7","Mentee 5","18"]
+];
+
+function parseCSV(text){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++} else q=false } else cur+=c }
+    else if(c==='"') q=true;
+    else if(c===","){row.push(cur);cur=""}
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++; row.push(cur);cur="";rows.push(row);row=[] }
+    else cur+=c;
+  }
+  if(cur!==""||row.length){row.push(cur);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+
+function toEntries(rows){
+  if(!rows.length) return [];
+  let start = 0;
+  // skip header row if the points column isn't numeric
+  if(isNaN(parseFloat((rows[0][2]||"").replace(/,/g,"")))) start = 1;
+  return rows.slice(start).map((r,i)=>({
+    rank: (r[0]||"").trim() || String(i+1),
+    name: (r[1]||"").trim(),
+    score: parseFloat((r[2]||"0").replace(/,/g,"")) || 0
+  })).filter(e=>e.name);
+}
+
+async function fetchData(){
+  const url = CONFIG.CSV_URL;
+  if(!url || url.startsWith("PASTE")) return {entries: toEntries(DEMO), demo:true};
+  const res = await fetch(url + (url.includes("?")?"&":"?") + "t=" + Date.now(), {cache:"no-store"});
+  if(!res.ok) throw new Error("HTTP "+res.status);
+  return {entries: toEntries(parseCSV(await res.text())), demo:false};
+}
+
+/* ==================================================================
+   Rendering
+   ================================================================== */
+const app = document.getElementById("app");
+const live = document.getElementById("live");
+const liveText = document.getElementById("liveText");
+let lastSig = "", lastScores = {};
+
+const CROWN = `<svg class="crown" viewBox="0 0 40 30" fill="none"><path d="M4 24 L7 8 L15 17 L20 5 L25 17 L33 8 L36 24 Z" fill="#a3e635" stroke="#d9f99d" stroke-width="1.5" stroke-linejoin="round"/><rect x="4" y="25" width="32" height="3.5" rx="1.7" fill="#a3e635"/></svg>`;
+
+function slot(e, pos){
+  return `<div class="slot r${pos}">
+    <div class="who">
+      ${pos===1?CROWN:""}
+      <div class="avatar">${avatarHTML(e.name)}</div>
+      <div class="name" title="${esc(e.name)}">${esc(e.name)}</div>
+      <div class="pts"><span class="num" data-name="${esc(e.name)}" data-to="${e.score}">0</span><small>PTS</small></div>
+    </div>
+    <div class="block"><span class="rk">${esc(e.rank)}</span></div>
+  </div>`;
+}
+
+function render(entries){
+  if(!entries.length){ app.innerHTML = `<div class="empty">No standings yet — tick some tasks!</div>`; return; }
+  const top = entries.slice(0,3), rest = entries.slice(3);
+  const max = Math.max(...entries.map(e=>e.score), 1);
+
+  let html = `<section class="podium">${top.map((e,i)=>slot(e,i+1)).join("")}</section>`;
+  if(rest.length){
+    html += `<div class="list-title">// Remaining field</div><section class="list">` +
+      rest.map((e,i)=>`
+      <div class="row" style="animation-delay:${i*60}ms">
+        <span class="rank">${esc(e.rank.padStart(2,"0"))}</span>
+        <div class="av">${avatarHTML(e.name)}</div>
+        <div><div class="nm">${esc(e.name)}</div><div class="bar"><i style="width:0%" data-w="${(e.score/max*100).toFixed(1)}"></i></div></div>
+        <div class="sc"><span class="num" data-name="${esc(e.name)}" data-to="${e.score}">0</span><small>PTS</small></div>
+      </div>`).join("") + `</section>`;
+  }
+  app.innerHTML = html;
+
+  // animate bars and numbers
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    app.querySelectorAll(".bar i").forEach(b=>b.style.width=b.dataset.w+"%");
+  }));
+  app.querySelectorAll(".num").forEach(el=>{
+    const to = parseFloat(el.dataset.to), from = lastScores[el.dataset.name] ?? 0;
+    countUp(el, from, to);
+  });
+  lastScores = Object.fromEntries(entries.map(e=>[e.name,e.score]));
+}
+
+function countUp(el, from, to){
+  const fmt = n => (Math.round(n*10)/10).toString();
+  if(from===to || matchMedia("(prefers-reduced-motion:reduce)").matches){ el.textContent = fmt(to); return; }
+  const dur = 900, t0 = performance.now();
+  (function step(t){
+    const p = Math.min((t-t0)/dur,1), e = 1-Math.pow(1-p,3);
+    el.textContent = fmt(from + (to-from)*e);
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+async function tick(){
+  try{
+    const {entries, demo} = await fetchData();
+    const sig = JSON.stringify(entries);
+    if(sig !== lastSig){ lastSig = sig; render(entries); }
+    live.classList.remove("err"); live.classList.toggle("demo", demo);
+    const t = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    liveText.textContent = (demo ? "DEMO DATA · " : "LIVE · ") + t;
+  }catch(err){
+    console.error(err);
+    live.classList.add("err");
+    liveText.textContent = "RECONNECTING…";
+  }
+}
+
+document.getElementById("title").textContent = CONFIG.TITLE;
+document.title = CONFIG.TITLE;
+document.getElementById("subtitle").textContent = CONFIG.SUBTITLE;
+tick();
+setInterval(tick, Math.max(10, CONFIG.REFRESH_SECONDS) * 1000);
+</script>
+</body>
+</html>
