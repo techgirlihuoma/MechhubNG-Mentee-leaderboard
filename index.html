@@ -105,6 +105,32 @@ h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .row .sc{font-family:var(--mono);font-weight:700;font-size:19px;min-width:64px;text-align:right}
 .row .sc small{font-size:9.5px;color:var(--muted);letter-spacing:.14em;font-weight:500;margin-left:4px}
 
+/* task log */
+#tasks{margin-top:44px}
+.tasks-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tasks-head .list-title{margin:0}
+.tasks-meta{font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:12px;letter-spacing:.04em}
+.seg{display:flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(12,19,34,.8)}
+.seg button{font:600 11.5px var(--mono);letter-spacing:.06em;color:var(--muted);background:none;border:0;padding:7px 13px;border-radius:7px;cursor:pointer;transition:.2s}
+.seg button.on{background:rgba(34,211,238,.14);color:var(--cyan)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(12,19,34,.78);-webkit-overflow-scrolling:touch}
+.tbl{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
+.tbl th,.tbl td{padding:11px 10px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl thead th{vertical-align:bottom;padding-top:14px;background:#101a2e}
+.tbl .tk{position:sticky;left:0;z-index:1;text-align:left;min-width:170px;max-width:260px;padding-left:16px;background:#0c1322;border-right:1px solid var(--line);font-weight:500;font-size:14px}
+.tbl thead .tk{background:#101a2e;font:600 11px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.tbl .pt{font-family:var(--mono);font-weight:700;color:var(--lime);font-size:13px;white-space:nowrap}
+.tbl thead .pt{font:600 11px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.th-av{width:36px;height:36px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:1.5px solid var(--line);background:#0a1120}
+.th-av svg,.th-av img{width:100%;height:100%;display:block;object-fit:cover}
+.th-nm{font:500 10.5px var(--sans);color:var(--muted);max-width:68px;min-width:52px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px}
+.chk.on{background:rgba(163,230,53,.14);border:1px solid rgba(163,230,53,.55);box-shadow:0 0 12px rgba(163,230,53,.2)}
+.chk.off::after{content:"";width:5px;height:5px;border-radius:50%;background:rgba(148,163,184,.28)}
+.tbl tbody tr:hover td:not(.tk){background:rgba(34,211,238,.045)}
+.tbl tbody tr:hover .tk{background:#0f1a2e}
+.tbl tfoot td{font-family:var(--mono);font-weight:800;font-size:14px;color:var(--cyan);border-bottom:0;background:#101a2e}
+.tbl tfoot .tk{background:#101a2e;font:600 11px var(--mono);letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 .empty{text-align:center;color:var(--muted);font-family:var(--mono);font-size:13px;padding:60px 0}
 footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:#4c5b78;text-transform:uppercase}
 
@@ -115,6 +141,13 @@ footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:10.5p
   .rk{font-size:38px}.pts{font-size:19px}.name{font-size:13px}.crown{height:22px}
   .row{grid-template-columns:30px 40px 1fr auto;gap:10px;padding:10px 12px}
   .row .av{width:40px;height:40px}
+}
+@media (max-width:640px){
+  .tbl .tk{min-width:108px;max-width:118px;font-size:12.5px;line-height:1.3;padding-left:10px}
+  .tbl th,.tbl td{padding:10px 5px}
+  .th-av{width:30px;height:30px}.chk{width:23px;height:23px}
+  .th-nm{min-width:46px;max-width:52px;font-size:10px}
+  .swipe{display:inline!important}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -138,6 +171,7 @@ footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:10.5p
   </header>
 
   <main id="app"><div class="empty">Loading standings…</div></main>
+  <section id="tasks" hidden></section>
   <footer>Auto-refreshing · Powered by Google Sheets</footer>
 </div>
 
@@ -148,6 +182,9 @@ footer{margin-top:34px;text-align:center;font-family:var(--mono);font-size:10.5p
 const CONFIG = {
   // Paste your published CSV link here (File → Share → Publish to web → Leaderboard tab → CSV)
   CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTL8_BC_aYT0rfPQxgPbpEuWPEnFujMDlppqWHTiWrUZquMbd9rAx91NL6Tdk7l3wGlSuT9ZbzVMOQq/pub?gid=209743344&single=true&output=csv",
+  // Published CSV link for the TRACKER tab (shows the task log under the leaderboard).
+  // Leave as is to hide the section.
+  TRACKER_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTL8_BC_aYT0rfPQxgPbpEuWPEnFujMDlppqWHTiWrUZquMbd9rAx91NL6Tdk7l3wGlSuT9ZbzVMOQq/pub?gid=0&single=true&output=csv",
   REFRESH_SECONDS: 30,
   TITLE: "Mentee Leaderboard",
   SUBTITLE: "Engineering Track · Live Standings",
@@ -267,6 +304,87 @@ async function fetchData(){
   return {entries: toEntries(parseCSV(await res.text())), demo:false};
 }
 
+/* ---------- Tracker (task log) ---------- */
+const isPlaceholder = u => !u || u.startsWith("PASTE");
+const DEMO_TRACKER = [
+  ["Task","Points","Mentee 1","Mentee 2","Mentee 3","Mentee 4","Mentee 5","Mentee 6","Mentee 7"],
+  ["Set up dev environment","10","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE","TRUE"],
+  ["Blink an LED with a microcontroller","15","TRUE","TRUE","TRUE","TRUE","FALSE","TRUE","TRUE"],
+  ["Read a temperature sensor","20","TRUE","FALSE","TRUE","FALSE","FALSE","TRUE","TRUE"],
+  ["Build a line-following robot","30","FALSE","FALSE","TRUE","FALSE","FALSE","TRUE","FALSE"],
+  ["Present a project demo","25","TRUE","TRUE","TRUE","FALSE","FALSE","FALSE","FALSE"],
+  ["Publish code on GitHub","10","TRUE","FALSE","TRUE","TRUE","FALSE","FALSE","TRUE"],
+  ["Design a PCB layout","40","FALSE","FALSE","FALSE","FALSE","FALSE","FALSE","FALSE"]
+];
+
+function toTracker(rows){
+  if(!rows.length) return {people:[],tasks:[]};
+  const people = [];
+  rows[0].slice(2).forEach((n,i)=>{ n=n.trim(); if(n) people.push({name:n, col:i+2}); });
+  const tasks = rows.slice(1).map(r=>({
+    title:(r[0]||"").trim(),
+    points:parseFloat((r[1]||"0").replace(/,/g,""))||0,
+    done:people.map(p=>/^true$/i.test((r[p.col]||"").trim()))
+  })).filter(t=>t.title);
+  return {people:people.map(p=>p.name), tasks};
+}
+
+async function fetchTracker(){
+  const url = CONFIG.TRACKER_CSV_URL;
+  if(isPlaceholder(url)) return isPlaceholder(CONFIG.CSV_URL) ? toTracker(DEMO_TRACKER) : null;
+  const res = await fetch(url + (url.includes("?")?"&":"?") + "t=" + Date.now(), {cache:"no-store"});
+  if(!res.ok) throw new Error("Tracker HTTP "+res.status);
+  return toTracker(parseCSV(await res.text()));
+}
+
+const tasksBox = document.getElementById("tasks");
+let lastTracker = null, lastEntries = [], lastTSig = "", filterDone = false;
+const CHECK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a3e635" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+
+function renderTasks(){
+  const t = lastTracker;
+  if(!t || !t.people.length || !t.tasks.length){ tasksBox.hidden = true; return; }
+  tasksBox.hidden = false;
+
+  // order columns to match the leaderboard ranking
+  const rank = new Map(lastEntries.map((e,i)=>[e.name.toLowerCase(), i]));
+  const cols = t.people.map((name,i)=>({name,i}))
+    .sort((a,b)=>(rank.get(a.name.toLowerCase())??99)-(rank.get(b.name.toLowerCase())??99) || a.i-b.i);
+
+  const tasks = filterDone ? t.tasks.filter(x=>x.done.some(Boolean)) : t.tasks;
+  const doneTasks = t.tasks.filter(x=>x.done.some(Boolean)).length;
+  const completions = t.tasks.reduce((s,x)=>s+x.done.filter(Boolean).length,0);
+
+  const head = cols.map(c=>`<th><div class="th-av">${avatarHTML(c.name)}</div><div class="th-nm" title="${esc(c.name)}">${esc(c.name)}</div></th>`).join("");
+  const body = tasks.map(x=>`<tr>
+      <td class="tk">${esc(x.title)}</td><td class="pt">+${x.points}</td>
+      ${cols.map(c=>`<td><span class="chk ${x.done[c.i]?"on":"off"}" role="img" aria-label="${x.done[c.i]?"completed":"not completed"}">${x.done[c.i]?CHECK:""}</span></td>`).join("")}
+    </tr>`).join("") || `<tr><td class="tk" colspan="${cols.length+2}" style="text-align:center;color:var(--muted);padding:28px">No completed tasks yet.</td></tr>`;
+  const foot = cols.map(c=>{
+    const tot = t.tasks.reduce((s,x)=>s+(x.done[c.i]?x.points:0),0);
+    return `<td>${Math.round(tot*10)/10}</td>`;
+  }).join("");
+
+  tasksBox.innerHTML = `
+    <div class="tasks-head">
+      <div class="list-title">// Task log</div>
+      <div class="seg">
+        <button data-f="all" class="${filterDone?"":"on"}">ALL TASKS</button>
+        <button data-f="done" class="${filterDone?"on":""}">COMPLETED</button>
+      </div>
+    </div>
+    <div class="tasks-meta">${doneTasks}/${t.tasks.length} tasks completed by at least one mentee · ${completions} total completions<span class="swipe" style="display:none;color:var(--cyan)"> · swipe table sideways →</span></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th class="tk">Task</th><th class="pt">Pts</th>${head}</tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td class="tk">Total</td><td class="pt"></td>${foot}</tr></tfoot>
+    </table></div>`;
+}
+tasksBox.addEventListener("click", e=>{
+  const b = e.target.closest("button[data-f]"); if(!b) return;
+  filterDone = b.dataset.f === "done"; renderTasks();
+});
+
 /* ==================================================================
    Rendering
    ================================================================== */
@@ -331,9 +449,18 @@ function countUp(el, from, to){
 
 async function tick(){
   try{
-    const {entries, demo} = await fetchData();
+    const [main, trk] = await Promise.allSettled([fetchData(), fetchTracker()]);
+    if(main.status === "rejected") throw main.reason;
+    const {entries, demo} = main.value;
     const sig = JSON.stringify(entries);
-    if(sig !== lastSig){ lastSig = sig; render(entries); }
+    let changed = false;
+    if(sig !== lastSig){ lastSig = sig; render(entries); lastEntries = entries; changed = true; }
+    // a tracker failure must never break the leaderboard: keep the last good table
+    if(trk.status === "fulfilled"){
+      const tsig = JSON.stringify(trk.value);
+      if(tsig !== lastTSig){ lastTSig = tsig; lastTracker = trk.value; changed = true; }
+    } else console.error(trk.reason);
+    if(changed) renderTasks();
     live.classList.remove("err"); live.classList.toggle("demo", demo);
     const t = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
     liveText.textContent = (demo ? "DEMO DATA · " : "LIVE · ") + t;
